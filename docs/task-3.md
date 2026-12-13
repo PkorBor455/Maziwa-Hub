@@ -79,11 +79,13 @@ Real response:
 Run the portal:
 
 ```bash
-node server.js                  # API on port 3000
-cd public && node ..           # or open public/index.html through another server on port 5500
+node server.js                     # API on port 3000
+npx serve public -l 5500           # portal on http://localhost:5500
 ```
 
-(The portal is a plain file, so any static server works: `npx serve public`, the VS Code Live Server, or the copy of `public/` on port 5500.)
+(The API also serves the portal itself at `http://localhost:3000/`, but that is the
+same origin, so it does not show the CORS problem. Use a different port for the
+cross-origin test.)
 
 ### The CORS error, and the fix
 

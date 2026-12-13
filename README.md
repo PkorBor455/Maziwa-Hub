@@ -65,8 +65,11 @@ Node.js + Express.js + MySQL. Plain HTML/JavaScript farmer portal (no front-end 
    see the CORS behaviour described in `docs/task-3.md`, for example:
 
    ```bash
-   npx serve public          # http://localhost:3000/public also works
+   npx serve public -l 5500     # http://localhost:5500
    ```
+
+   The API also serves the same page at `http://localhost:3000/`, which is the
+   same origin, so there is no CORS test then.
 
 ## First users
 
