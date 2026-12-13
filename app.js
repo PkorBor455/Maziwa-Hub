@@ -3,6 +3,9 @@ const cors = require('cors');
 const deliveryRoutes = require('./routes/deliveries');
 const reportRoutes = require('./routes/reports');
 const farmerRoutes = require('./routes/farmers');
+const authRoutes = require('./routes/auth');
+const paymentRoutes = require('./routes/payments');
+const payoutRoutes = require('./routes/payouts');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 // Builds the Express application. server.js starts it, tests import it.
@@ -25,8 +28,11 @@ function createApp() {
     res.json({ name: 'MaziwaHub API', cooperative: 'Elgon Valley Dairy Cooperative' });
   });
 
+  app.use('/api/auth', authRoutes);
   app.use('/api/deliveries', deliveryRoutes);
   app.use('/api/farmers', farmerRoutes);
+  app.use('/api/payments', paymentRoutes);
+  app.use('/api/payouts', payoutRoutes);
   app.use('/api/reports', reportRoutes);
 
   app.use(notFound);

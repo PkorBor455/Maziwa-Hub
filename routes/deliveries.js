@@ -1,5 +1,5 @@
 const express = require('express');
-const { requireLogin } = require('../middleware/auth');
+const { requireLogin, requireRole } = require('../middleware/auth');
 const {
   listDeliveries,
   createDelivery,
@@ -9,10 +9,12 @@ const {
 
 const router = express.Router();
 
-// requireLogin runs before the handlers, so no request reaches them without a token.
-router.get('/', requireLogin, listDeliveries);
-router.post('/', requireLogin, createDelivery);
-router.patch('/:id', requireLogin, updateDelivery);
-router.delete('/:id', requireLogin, deleteDelivery);
+// A farmer must not record, change or remove deliveries. Only clerks and managers may.
+const clerkOrManager = [requireLogin, requireRole('clerk', 'manager')];
+
+router.get('/', ...clerkOrManager, listDeliveries);
+router.post('/', ...clerkOrManager, createDelivery);
+router.patch('/:id', ...clerkOrManager, updateDelivery);
+router.delete('/:id', ...clerkOrManager, deleteDelivery);
 
 module.exports = router;
