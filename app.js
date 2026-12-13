@@ -6,6 +6,7 @@ const farmerRoutes = require('./routes/farmers');
 const authRoutes = require('./routes/auth');
 const paymentRoutes = require('./routes/payments');
 const payoutRoutes = require('./routes/payouts');
+const centreRoutes = require('./routes/centres');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 // Builds the Express application. server.js starts it, tests import it.
@@ -24,6 +25,11 @@ function createApp() {
   // The farmer portal is plain HTML and JavaScript.
   app.use(express.static('public'));
 
+  // Used by the hosting service to check that the server is alive.
+  app.get('/health', (req, res) => {
+    res.status(200).json({ status: 'ok' });
+  });
+
   app.get('/', (req, res) => {
     res.json({ name: 'MaziwaHub API', cooperative: 'Elgon Valley Dairy Cooperative' });
   });
@@ -33,6 +39,7 @@ function createApp() {
   app.use('/api/farmers', farmerRoutes);
   app.use('/api/payments', paymentRoutes);
   app.use('/api/payouts', payoutRoutes);
+  app.use('/api/centres', centreRoutes);
   app.use('/api/reports', reportRoutes);
 
   app.use(notFound);

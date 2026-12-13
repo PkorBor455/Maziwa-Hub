@@ -1,7 +1,7 @@
 // The previous student's login route, kept only to test the problems in Task 4.
 // Run it with:  node demo/legacy-login.js     (listens on port 3002)
 // It uses its own copy table, legacy_users, so the real users table is never touched.
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 const express = require('express');
 const jwt = require('jsonwebtoken');
 const pool = require('../config/db');

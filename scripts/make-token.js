@@ -2,7 +2,7 @@
 // Use this only as a shortcut; the real tokens come from POST /api/auth/login.
 // Usage: node scripts/make-token.js 1 clerk
 //        node scripts/make-token.js 2 farmer F012
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 const jwt = require('jsonwebtoken');
 
 const id = Number(process.argv[2] || 1);

@@ -1,4 +1,4 @@
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 const jwt = require('jsonwebtoken');
 
 // Blocks a request that has no valid token.

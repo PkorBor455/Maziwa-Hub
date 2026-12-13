@@ -1,4 +1,4 @@
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 const mysql = require('mysql2/promise');
 
 // One shared pool for the whole server. Credentials come from .env,
