@@ -1,5 +1,6 @@
 const express = require('express');
 const deliveryRoutes = require('./routes/deliveries');
+const reportRoutes = require('./routes/reports');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 // Builds the Express application. server.js starts it, tests import it.
@@ -14,6 +15,7 @@ function createApp() {
   });
 
   app.use('/api/deliveries', deliveryRoutes);
+  app.use('/api/reports', reportRoutes);
 
   app.use(notFound);
   app.use(errorHandler);
