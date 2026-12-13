@@ -1,0 +1,14 @@
+// 404 for unknown routes.
+function notFound(req, res) {
+  res.status(404).json({ error: `Route ${req.method} ${req.originalUrl} not found` });
+}
+
+// Central error handler. Any thrown error or rejected promise ends here,
+// so the client always gets an answer instead of waiting forever.
+function errorHandler(err, req, res, next) {
+  console.error(err);
+  const status = err.status || 500;
+  res.status(status).json({ error: err.message || 'Something went wrong on the server' });
+}
+
+module.exports = { notFound, errorHandler };
