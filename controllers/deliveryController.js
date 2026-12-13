@@ -105,4 +105,70 @@ async function createDelivery(req, res, next) {
   }
 }
 
-module.exports = { listDeliveries, createDelivery, normaliseFarmerNo };
+// PATCH /api/deliveries/:id - correct the litres on one delivery
+async function updateDelivery(req, res, next) {
+  const id = Number(req.params.id);
+  const litres = Number(req.body && req.body.litres);
+
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ error: 'delivery id must be a whole number' });
+  }
+  if (req.body.litres === undefined || req.body.litres === '' || Number.isNaN(litres) || litres <= 0) {
+    return res.status(400).json({ error: 'litres must be a number greater than zero' });
+  }
+
+  try {
+    const [result] = await pool.query(
+      'UPDATE deliveries SET litres = ? WHERE delivery_id = ?',
+      [litres, id]
+    );
+
+    // affectedRows is 0 when the id does not exist (or the value is unchanged).
+    if (result.affectedRows === 0) {
+      const [check] = await pool.query('SELECT delivery_id FROM deliveries WHERE delivery_id = ?', [id]);
+      if (check.length === 0) {
+        return res.status(404).json({ error: `Delivery ${id} does not exist` });
+      }
+    }
+
+    const [rows] = await pool.query(
+      `SELECT d.delivery_id, d.delivery_no, d.farmer_no, d.delivery_date, d.litres, d.rate, d.amount
+         FROM deliveries d WHERE d.delivery_id = ?`,
+      [id]
+    );
+
+    res.status(200).json({ message: 'Delivery updated', delivery: rows[0] });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// DELETE /api/deliveries/:id - remove a delivery entered by mistake
+async function deleteDelivery(req, res, next) {
+  const id = Number(req.params.id);
+
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ error: 'delivery id must be a whole number' });
+  }
+
+  try {
+    const [result] = await pool.query('DELETE FROM deliveries WHERE delivery_id = ?', [id]);
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: `Delivery ${id} does not exist` });
+    }
+
+    // 204: it worked and there is nothing to send back.
+    res.status(204).end();
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = {
+  listDeliveries,
+  createDelivery,
+  updateDelivery,
+  deleteDelivery,
+  normaliseFarmerNo,
+};
