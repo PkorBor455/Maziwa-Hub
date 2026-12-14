@@ -2,9 +2,16 @@
 // request. The server must allow it with CORS, otherwise the browser blocks it.
 const API = 'http://localhost:3000';
 
+// The token is kept in sessionStorage. It is never put in a URL or a query
+// string, so the address bar cannot show it. A reload keeps you signed in.
+// The token is gone when the tab closes, or when you press Sign out.
+const TOKEN_KEY = 'maziwahub.token';
+const FARMER_KEY = 'maziwahub.farmerNo';
+
 const farmerInput = document.getElementById('farmerNo');
 const tokenInput = document.getElementById('token');
 const loadBtn = document.getElementById('loadBtn');
+const signOutBtn = document.getElementById('signOutBtn');
 const prevBtn = document.getElementById('prevBtn');
 const nextBtn = document.getElementById('nextBtn');
 const rowsBody = document.getElementById('rows');
@@ -25,6 +32,38 @@ function formatMoney(value) {
   return Number(value).toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+// Remember the sign-in for this tab only.
+function saveLogin(token, farmerNo) {
+  sessionStorage.setItem(TOKEN_KEY, token);
+  sessionStorage.setItem(FARMER_KEY, farmerNo);
+}
+
+function clearLogin() {
+  sessionStorage.removeItem(TOKEN_KEY);
+  sessionStorage.removeItem(FARMER_KEY);
+}
+
+function readLogin() {
+  return {
+    token: sessionStorage.getItem(TOKEN_KEY) || '',
+    farmerNo: sessionStorage.getItem(FARMER_KEY) || '',
+  };
+}
+
+// Forgets the token and puts the page back to the signed-out look.
+function showSignedOut() {
+  clearLogin();
+  tokenInput.value = '';
+  loaded = false;
+  page = 1;
+  totalPages = 1;
+  rowsBody.innerHTML = '<tr><td colspan="5">You are signed out.</td></tr>';
+  pageInfo.textContent = '';
+  prevBtn.disabled = true;
+  nextBtn.disabled = true;
+  signOutBtn.disabled = true;
+}
+
 async function loadPage() {
   const farmerNo = farmerInput.value.trim().toUpperCase();
   const token = tokenInput.value.trim();
@@ -39,6 +78,7 @@ async function loadPage() {
   }
 
   // ?page= and ?limit= are what the API uses to cut the list into pages.
+  // The token goes in the Authorization header, never in this URL.
   const url = `${API}/api/farmers/${encodeURIComponent(farmerNo)}/deliveries?page=${page}&limit=${limit}`;
 
   showMessage('Loading...', '');
@@ -52,6 +92,10 @@ async function loadPage() {
     const data = await response.json();
 
     if (!response.ok) {
+      // A bad or expired token must not stay saved.
+      if (response.status === 401) {
+        showSignedOut();
+      }
       showMessage(data.error || `The server answered ${response.status}.`, 'error');
       rowsBody.innerHTML = '<tr><td colspan="5">Nothing to show.</td></tr>';
       return;
@@ -59,6 +103,8 @@ async function loadPage() {
 
     loaded = true;
     totalPages = data.totalPages;
+    saveLogin(token, farmerNo);
+    signOutBtn.disabled = false;
 
     if (data.deliveries.length === 0) {
       rowsBody.innerHTML = '<tr><td colspan="5">You have no deliveries yet.</td></tr>';
@@ -90,6 +136,8 @@ loadBtn.addEventListener('click', () => {
   loadPage();
 });
 
+signOutBtn.addEventListener('click', showSignedOut);
+
 prevBtn.addEventListener('click', () => {
   if (page > 1) {
     page -= 1;
@@ -108,3 +156,16 @@ farmerInput.addEventListener('change', () => {
   loaded = false;
   page = 1;
 });
+
+// On a reload, put back the sign-in from this tab and show the rows again.
+const saved = readLogin();
+if (saved.token) {
+  tokenInput.value = saved.token;
+  signOutBtn.disabled = false;
+}
+if (saved.farmerNo) {
+  farmerInput.value = saved.farmerNo;
+}
+if (saved.token && saved.farmerNo) {
+  loadPage();
+}
