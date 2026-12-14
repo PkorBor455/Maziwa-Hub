@@ -23,6 +23,8 @@
     #message.error { color: #a52121; }
     #message.ok { color: #2f6b3a; }
     #pageInfo { font-size: 0.85rem; color: #4b5b4b; }
+    p.hint { margin: 6px 0 0; font-size: 0.78rem; color: #5a6b5a; }
+    #signOutBtn { background: #7a4a4a; }
   </style>
 </head>
 <body>
@@ -34,10 +36,12 @@
     <input id="farmerNo" value="F012" autocomplete="off" />
 
     <label for="token">Access token (from login)</label>
-    <input id="token" placeholder="Paste your token here" autocomplete="off" />
+    <input id="token" type="password" placeholder="Paste your token here" autocomplete="off" />
+    <p class="hint">The token stays in this tab only. It never goes in the address bar, and a reload keeps you signed in.</p>
 
     <div class="row">
       <button id="loadBtn">Show my deliveries</button>
+      <button id="signOutBtn" disabled>Sign out</button>
       <span id="pageInfo"></span>
     </div>
     <p id="message"></p>
